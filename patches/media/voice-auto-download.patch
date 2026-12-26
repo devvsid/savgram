@@ -1,0 +1,116 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+index 202d41038b..89a9103066 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+@@ -622,6 +622,14 @@ public class DownloadController extends BaseController implements NotificationCe
+         return canDownloadMediaInternal(messageObject) == 1;
+     }
+ 
++    private static boolean inu_allowsMedia(int mask, int type) {
++        // entiny: voice has no switch of its own, and the settings screen ignores legacy audio bits.
++        if (type == AUTODOWNLOAD_TYPE_AUDIO) {
++            return (mask & (AUTODOWNLOAD_TYPE_PHOTO | AUTODOWNLOAD_TYPE_VIDEO | AUTODOWNLOAD_TYPE_DOCUMENT)) != 0;
++        }
++        return (mask & type) != 0;
++    }
++
+     public boolean canDownloadMedia(int type, long size) {
+         Preset preset;
+         int networkType = ApplicationLoader.getAutodownloadNetworkType();
+@@ -644,7 +652,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         }
+         int mask = preset.mask[1];
+         long maxSize = preset.sizes[typeToIndex(type)];
+-        return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && (type == AUTODOWNLOAD_TYPE_AUDIO || (mask & type) != 0);
++        return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && inu_allowsMedia(mask, type);
+     }
+ 
+     public int canDownloadMediaType(MessageObject messageObject) {
+@@ -689,6 +697,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         if ((isVideo = MessageObject.isVideoMessage(msg)) || MessageObject.isGifMessage(msg) || MessageObject.isRoundVideoMessage(msg) || MessageObject.isGameMessage(msg)) {
+             type = AUTODOWNLOAD_TYPE_VIDEO;
+         } else if (MessageObject.isVoiceMessage(msg)) {
++            if (message.loadingCancelled) return 0;
+             type = AUTODOWNLOAD_TYPE_AUDIO;
+         } else if (MessageObject.isPhoto(msg) || MessageObject.isStickerMessage(msg) || MessageObject.isAnimatedStickerMessage(msg)) {
+             type = AUTODOWNLOAD_TYPE_PHOTO;
+@@ -764,7 +773,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         if (isVideo && preset.preloadVideo && size > maxSize && maxSize > 2 * 1024 * 1024) {
+             return (mask & type) != 0 ? 2 : 0;
+         } else {
+-            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && (type == AUTODOWNLOAD_TYPE_AUDIO || (mask & type) != 0) ? 1 : 0;
++            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && inu_allowsMedia(mask, type) ? 1 : 0;
+         }
+     }
+ 
+@@ -779,6 +788,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         if ((isVideo = MessageObject.isVideoMessage(msg)) || MessageObject.isGifMessage(msg) || MessageObject.isRoundVideoMessage(msg) || MessageObject.isGameMessage(msg)) {
+             type = AUTODOWNLOAD_TYPE_VIDEO;
+         } else if (MessageObject.isVoiceMessage(msg)) {
++            if (message.loadingCancelled) return 0;
+             type = AUTODOWNLOAD_TYPE_AUDIO;
+         } else if (MessageObject.isPhoto(msg) || MessageObject.isStickerMessage(msg) || MessageObject.isAnimatedStickerMessage(msg)) {
+             type = AUTODOWNLOAD_TYPE_PHOTO;
+@@ -847,7 +857,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         if (isVideo && preset.preloadVideo && size > maxSize && maxSize > 2 * 1024 * 1024) {
+             return (mask & type) != 0 ? 2 : 0;
+         } else {
+-            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && (type == AUTODOWNLOAD_TYPE_AUDIO || (mask & type) != 0) ? 1 : 0;
++            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && inu_allowsMedia(mask, type) ? 1 : 0;
+         }
+     }
+ 
+@@ -928,7 +938,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         if (isVideo && preset.preloadVideo && size > maxSize && maxSize > 2 * 1024 * 1024) {
+             return (mask & type) != 0 ? 2 : 0;
+         } else {
+-            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && (type == AUTODOWNLOAD_TYPE_AUDIO || (mask & type) != 0) ? 1 : 0;
++            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && inu_allowsMedia(mask, type) ? 1 : 0;
+         }
+     }
+ 
+@@ -1010,7 +1020,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         if (isVideo && preset.preloadVideo && size > maxSize && maxSize > 2 * 1024 * 1024) {
+             return (mask & type) != 0 ? 2 : 0;
+         } else {
+-            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && (type == AUTODOWNLOAD_TYPE_AUDIO || (mask & type) != 0) ? 1 : 0;
++            return (type == AUTODOWNLOAD_TYPE_PHOTO || size != 0 && size <= maxSize) && inu_allowsMedia(mask, type) ? 1 : 0;
+         }
+     }
+ 
+@@ -1123,7 +1133,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     protected void processDownloadObjects(int type, ArrayList<DownloadObject> objects) {
+-        if (objects.isEmpty()) {
++        if (objects.isEmpty() || (type == AUTODOWNLOAD_TYPE_AUDIO && !inu_allowsMedia(getCurrentDownloadMask(), type))) {
+             return;
+         }
+         ArrayList<DownloadObject> queue;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index d928121fa4..d8cef25f55 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -3171,6 +3171,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             return;
+         }
+         MessageObject nextAudio = voiceMessagesPlaylist.get(1);
++        if (nextAudio.isVoice() && !DownloadController.getInstance(currentAccount).canDownloadMedia(nextAudio)) {
++            return;
++        }
+         File file = null;
+         if (nextAudio.messageOwner.attachPath != null && nextAudio.messageOwner.attachPath.length() > 0) {
+             file = new File(nextAudio.messageOwner.attachPath);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index b7aa7361b2..365e90f51b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -5805,7 +5805,7 @@ public class NotificationsController extends BaseController implements Notificat
+                                         NotificationCompat.MessagingStyle.Message addedMessage = messages.get(messages.size() - 1);
+                                         addedMessage.setData("audio/ogg", uri);
+                                     }
+-                                } else if (messageObject.getDocument() != null) {
++                                } else if (messageObject.getDocument() != null && getDownloadController().canDownloadMedia(messageObject)) {
+                                     String fileName = FileLoader.getAttachFileName(messageObject.getDocument());
+                                     if (!pendingVoiceLoads.contains(fileName)) {
+                                         pendingVoiceLoads.add(fileName);
