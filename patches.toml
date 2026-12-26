@@ -4038,6 +4038,6 @@ date = "2026-12-25T18:08:49Z"
 message = "Disable local replies and quotes to kept deleted messages when the setting is enabled."
 
 [patches."media/voice-auto-download.patch"]
-author = "Codex codex@openai.com"
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-26T15:56:35+03:30"
 message = "Respect automatic download settings for voice messages in chats, notifications and playback."
