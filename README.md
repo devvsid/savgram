@@ -12,6 +12,7 @@ an independent patchset on top of official Telegram and Inugram.
 
 everything entinygram adds lives in **settings → entinygram**, grouped into pages. the full list is in [FEATURES.md](FEATURES.md).
 
+- [hidden chats](FEATURES.md#privacy--protection): hide selected chats behind a separate Secret PIN from search, folders, storage usage and notifications.
 - [ghost mode](FEATURES.md#privacy--protection): hide read receipts, story views, online status and typing.
 - [kept deleted messages](FEATURES.md#privacy--protection): keep deleted messages and browse the edit history.
 - [protected content](FEATURES.md#unlocks--restrictions): copy, save and forward from protected chats.
@@ -19,6 +20,17 @@ everything entinygram adds lives in **settings → entinygram**, grouped into pa
 - [local chat folders](FEATURES.md#chat-list--folders): create more folders after reaching telegram's limit.
 - [custom interface](FEATURES.md#appearance--customization): themes, tabs, chat layout and message menus.
 - [plugin system](FEATURES.md#proxy-plugins--performance): plugins from the catalog or your own with the sdk.
+
+## hidden chats
+
+**Hidden Chats** keeps chosen chats completely out of sight while leaving the rest of the app looking ordinary.
+
+- **hidden entry point:** nothing shows up in regular Settings — **press and hold the Search button** on the chat list to open the unlock prompt.
+- **separate secret pin:** uses its own numeric Secret PIN per account, with an automatic cooldown after 5 wrong guesses.
+- **decoy disguise:** supports a biometric fingerprint prompt (scanning opens your normal chat list; tap **Use PIN** for Hidden Chats), a separate **Decoy PIN**, and an optional **Accept app passcode as decoy** toggle (off by default, enforced distinct from your Secret PIN).
+- **hidden across the app:** selected chats stay out of your main chat list, folders, Search results, Forward/Share sheets, Recent Chats, launcher shortcuts, unread badges, notifications, incoming calls (optional while locked), and **Storage Usage / cache details**.
+- **auto-lock & controls:** locks and returns to the normal chat list when turning the screen off, leaving the app, switching accounts, or leaving Hidden Chats (while keeping attachments/forwarding working from an unlocked hidden chat). Includes screenshot blocking and an optional screen-off call hang-up toggle (off by default; keeps proximity ear calls and normal calls untouched).
+- **privacy scope:** local UI hiding on the device only — it does not encrypt local databases/media on disk or hide chats across other logged-in devices.
 
 ## docs
 
